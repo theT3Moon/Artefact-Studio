@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0e" />
+  <title>ARTÉFACT // Studio HTML/CSS/JS</title>
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM — OBSIDIENNE, OR & OS (BRUTALISTE / RÉTRO-COMPUTING)
+       ========================================================================== */
+    :root {
+      --bg-void: #0a0a0e;
+      --bg-panel: #121218;
+      --bg-elevated: #1a1a23;
+      --border: #262630;
+      --border-focus: #c8a84b;
+      --gold: #c8a84b;
+      --gold-dim: rgba(200, 168, 75, 0.14);
+      --bone: #e8dcc8;
+      --bone-muted: #928a7b;
+      --danger: #d9534f;
+      --warn: #e09f3e;
+      --ok: #6ea86e;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", Menlo, Monaco, Consolas, monospace;
+      --tap-size: 44px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-void);
+      color: var(--bone);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Layout global */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      background: var(--bg-void);
+    }
+
+    /* Barre supérieure */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      min-height: 52px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(200, 168, 75, 0.6);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Boutons standards & tactiles (>= 44px en zone d'action) */
+    button {
+      font-family: var(--font-mono);
+      background: var(--bg-elevated);
+      color: var(--bone);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    button.btn-sm {
+      height: 36px;
+      padding: 0 10px;
+    }
+
+    button.btn-touch {
+      min-height: var(--tap-size);
+      padding: 0 10px;
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    button.btn-gold {
+      background: var(--gold);
+      color: #0a0a0e;
+      border-color: var(--gold);
+    }
+
+    button.btn-gold:hover {
+      background: #d8ba63;
+      color: #0a0a0e;
+    }
+
+    button.btn-active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    button.btn-danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Barre d'actions rapides (Coller / Copier / Vider / Run / Export) */
+    .actionbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--bg-void);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .actionbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .actionbar button {
+      flex: 0 0 auto;
+    }
+
+    .spacer {
+      flex: 1 1 auto;
+    }
+
+    /* Zone principale */
+    .workspace {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-void);
+    }
+
+    .pane-editor {
+      flex: 1 1 50%;
+      border-right: 1px solid var(--border);
+    }
+
+    .pane-right {
+      flex: 1 1 50%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* En-tête des sous-onglets de l'éditeur (Single vs HTML/CSS/JS) */
+    .editor-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--bone-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .status-pill {
+      font-size: 10px;
+      color: var(--bone-muted);
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    /* Zone de saisie avec numéros de lignes */
+    .editor-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      position: relative;
+      min-height: 0;
+      background: var(--bg-void);
+    }
+
+    .line-numbers {
+      width: 38px;
+      padding: 12px 6px 12px 4px;
+      background: #0d0d13;
+      border-right: 1px solid var(--border);
+      color: #56524b;
+      font-size: 13px;
+      line-height: 1.55;
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
+      white-space: pre;
+    }
+
+    textarea.code-input {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-void);
+      color: var(--bone);
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 12px 12px 80px 10px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      caret-color: var(--gold);
+    }
+
+    textarea.code-input::selection {
+      background: rgba(200, 168, 75, 0.3);
+      color: #fff;
+    }
+
+    /* Barre de symboles tactiles (pratique sur Pixel 8a) */
+    .symbol-bar {
+      display: flex;
+      gap: 4px;
+      padding: 5px 6px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .symbol-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sym-btn {
+      min-width: 38px;
+      height: 36px;
+      font-size: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--bone);
+      flex: 0 0 auto;
+    }
+
+    /* Aperçu iframe */
+    .pane-preview {
+      flex: 1 1 68%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #050507;
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--bone-muted);
+      min-height: 36px;
+      flex-shrink: 0;
+    }
+
+    iframe#preview-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #0a0a0e;
+    }
+
+    /* Console JS intégrée */
+    .pane-console {
+      flex: 0 0 32%;
+      display: flex;
+      flex-direction: column;
+      min-height: 110px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-void);
+    }
+
+    .console-logs {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 6px 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-entry {
+      padding: 4px 8px;
+      border-left: 2px solid var(--border);
+      background: #101016;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .log-entry.log { border-left-color: var(--bone-muted); color: var(--bone); }
+    .log-entry.warn { border-left-color: var(--warn); color: #f4d38c; }
+    .log-entry.error { border-left-color: var(--danger); color: #f59c99; }
+
+    .log-meta {
+      font-size: 10px;
+      color: var(--bone-muted);
+      margin-right: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--danger);
+      color: #fff;
+      margin-left: 4px;
+    }
+
+    .badge.hidden {
+      display: none;
+    }
+
+    /* Navigation mobile inférieure */
+    .mobile-nav {
+      display: none;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 4px 6px calc(4px + var(--safe-bottom));
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mobile-nav button {
+      flex: 1 1 0;
+      height: 48px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--bone-muted);
+    }
+
+    .mobile-nav button.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Tiroir / Modal Brouillons (Snippets) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+
+    .modal-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .snippet-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .snippet-form input {
+      flex: 1 1 auto;
+      height: 44px;
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 10px;
+      color: var(--bone);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .snippet-form input:focus {
+      border-color: var(--gold);
+    }
+
+    .snippet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .snippet-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-void);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .snippet-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .snippet-name {
+      font-size: 13px;
+      color: var(--bone);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .snippet-meta {
+      font-size: 10px;
+      color: var(--bone-muted);
+      margin-top: 2px;
+    }
+
+    .snippet-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Toast de notification */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bg-elevated);
+      border: 1px solid var(--gold);
+      color: var(--bone);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast button {
+      height: 28px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE MOBILE-FIRST (PIXEL 8a / FORMAT VERTICAL <= 840px)
+       ========================================================================== */
+    @media (max-width: 840px) {
+      .workspace {
+        flex-direction: column;
+      }
+
+      .pane-editor {
+        border-right: none;
+      }
+
+      .pane-right {
+        flex: 1 1 auto;
+      }
+
+      .pane-console {
+        flex: 1 1 auto;
+        border-top: none;
+      }
+
+      /* Affichage exclusif par onglet actif */
+      .app[data-mobile-view="code"] .pane-editor { display: flex; flex: 1 1 auto; }
+      .app[data-mobile-view="code"] .pane-right { display: none; }
+
+      .app[data-mobile-view="preview"] .pane-editor { display: none; }
+      .app[data-mobile-view="preview"] .pane-right { display: flex; flex: 1 1 auto; }
+      .app[data-mobile-view="preview"] .pane-preview { display: flex; flex: 1 1 auto; }
+      .app[data-mobile-view="preview"] .pane-console { display: none; }
+
+      .app[data-mobile-view="console"] .pane-editor { display: none; }
+      .app[data-mobile-view="console"] .pane-right { display: flex; flex: 1 1 auto; }
+      .app[data-mobile-view="console"] .pane-preview { display: none; }
+      .app[data-mobile-view="console"] .pane-console { display: flex; flex: 1 1 auto; }
+
+      .mobile-nav {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app" data-mobile-view="code">
+    <!-- Barre supérieure -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ARTÉFACT</span>
+      </div>
+      <div class="topbar-controls">
+        <button class="btn-sm" id="btn-mode-toggle" title="Basculer entre mode Single-File et mode HTML/CSS/JS séparé">
+          MODE: SINGLE
+        </button>
+        <button class="btn-sm" id="btn-snippets" title="Gérer les brouillons locaux">
+          BROUILLONS
+        </button>
+      </div>
+    </header>
+
+    <!-- Barre d'actions rapides tactile -->
+    <nav class="actionbar" aria-label="Actions rapides">
+      <button class="btn-touch btn-gold" id="btn-paste">COLLER</button>
+      <button class="btn-touch" id="btn-copy">COPIER</button>
+      <button class="btn-touch btn-danger" id="btn-clear">VIDER</button>
+      <div class="spacer"></div>
+      <button class="btn-touch btn-active" id="btn-autorun" title="Exécution automatique">AUTO: ON</button>
+      <button class="btn-touch btn-gold" id="btn-run">▶ RUN</button>
+      <button class="btn-touch" id="btn-export">EXPORT .HTML</button>
+    </nav>
+
+    <!-- Espace de travail -->
+    <main class="workspace">
+      <!-- Volet Éditeur -->
+      <section class="pane pane-editor">
+        <div class="editor-tabs">
+          <div class="tab-group" id="single-tabs">
+            <button class="tab-btn active" data-lang="single">INDEX.HTML (COMPLET)</button>
+          </div>
+          <div class="tab-group" id="split-tabs" style="display:none;">
+            <button class="tab-btn active" data-lang="html">HTML</button>
+            <button class="tab-btn" data-lang="css">CSS</button>
+            <button class="tab-btn" data-lang="js">JS</button>
+          </div>
+          <span class="status-pill" id="save-status">LOCAL OK</span>
+        </div>
+
+        <div class="editor-wrap">
+          <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+          <textarea
+            id="code-editor"
+            class="code-input"
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            autocorrect="off"
+            placeholder="Colle ton code HTML ici..."
+          ></textarea>
+        </div>
+
+        <!-- Barre de symboles rapides au pouce -->
+        <div class="symbol-bar" id="symbol-bar" aria-label="Symboles rapides">
+          <button class="sym-btn" data-ins="  ">TAB</button>
+          <button class="sym-btn" data-ins="<">&lt;</button>
+          <button class="sym-btn" data-ins=">">&gt;</button>
+          <button class="sym-btn" data-ins="/">/</button>
+          <button class="sym-btn" data-ins="{">{</button>
+          <button class="sym-btn" data-ins="}">}</button>
+          <button class="sym-btn" data-ins="(">(</button>
+          <button class="sym-btn" data-ins=")">)</button>
+          <button class="sym-btn" data-ins=";">;</button>
+          <button class="sym-btn" data-ins='"'>"</button>
+          <button class="sym-btn" data-ins="=">=</button>
+        </div>
+      </section>
+
+      <!-- Volet Aperçu + Console -->
+      <div class="pane-right">
+        <section class="pane-preview">
+          <div class="pane-header">
+            <span>APERÇU SANDBOX</span>
+            <button class="btn-sm" id="btn-reload-preview" style="height:26px;font-size:10px;">RAFRAÎCHIR</button>
+          </div>
+          <iframe
+            id="preview-frame"
+            sandbox="allow-scripts allow-modals allow-forms allow-same-origin"
+            title="Aperçu en direct"
+          ></iframe>
+        </section>
+
+        <section class="pane-console">
+          <div class="pane-header">
+            <span>CONSOLE JS <span class="badge hidden" id="desktop-error-badge">0</span></span>
+            <button class="btn-sm" id="btn-clear-console" style="height:26px;font-size:10px;">EFFACER</button>
+          </div>
+          <div class="console-logs" id="console-logs"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Navigation par onglets (Mobile) -->
+    <nav class="mobile-nav" aria-label="Navigation mobile">
+      <button class="active" data-view="code">Code</button>
+      <button data-view="preview">Aperçu</button>
+      <button data-view="console">
+        Console
+        <span class="badge hidden" id="mobile-error-badge">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Gestionnaire de Brouillons (Snippets) -->
+  <div class="modal-backdrop" id="snippets-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="snippets-title">
+      <div class="modal-header">
+        <span id="snippets-title">BROUILLONS LOCAUX</span>
+        <button class="btn-sm" id="btn-close-snippets">FERMER</button>
+      </div>
+      <div class="modal-body">
+        <div class="snippet-form">
+          <input type="text" id="snippet-name" placeholder="Nom du brouillon (ex: Demo Canvas)" maxlength="40" />
+          <button class="btn-touch btn-gold" id="btn-save-snippet">SAUVER</button>
+        </div>
+        <div class="snippet-list" id="snippet-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Fallback Collage (si readText est bloqué sur mobile) -->
+  <div class="modal-backdrop" id="paste-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="paste-title">
+      <div class="modal-header">
+        <span id="paste-title">COLLER MANUELLEMENT</span>
+        <button class="btn-sm" id="btn-close-paste">FERMER</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:11px;color:var(--bone-muted);line-height:1.4;">
+          Ton navigateur a refusé la lecture directe du presse-papiers. Colle ton code dans la zone ci-dessous puis valide :
+        </p>
+        <textarea
+          id="paste-fallback-input"
+          class="code-input"
+          style="height:180px;border:1px solid var(--border);border-radius:4px;padding:10px;"
+          placeholder="Appui long > Coller ici..."
+        ></textarea>
+        <button class="btn-touch btn-gold" id="btn-confirm-paste">INJECTER DANS L'ÉDITEUR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="toast-action" style="display:none;"></button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+         EXEMPLE DE DÉMARRAGE (SKETCH CANVAS GÉOMÉTRIQUE NOIR & OR)
+         ========================================================================== */
+      const DEFAULT_SINGLE = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Orbit</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0a0e;
+      color: #e8dcc8;
+      font-family: ui-monospace, monospace;
+      overflow: hidden;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: #c8a84b;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="hud">TOUCHE L'ÉCRAN // ARTÉFACT READY</div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let w, h, t = 0;
+    const pointer = { x: 0.5, y: 0.5 };
+
+    function resize() {
+      w = canvas.width = window.innerWidth * devicePixelRatio;
+      h = canvas.height = window.innerHeight * devicePixelRatio;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function setPointer(e) {
+      const p = e.touches ? e.touches[0] : e;
+      pointer.x = p.clientX / window.innerWidth;
+      pointer.y = p.clientY / window.innerHeight;
+    }
+    window.addEventListener('mousemove', setPointer);
+    window.addEventListener('touchmove', setPointer, { passive: true });
+    window.addEventListener('touchstart', setPointer, { passive: true });
+
+    console.log('Sketch initialisé — touche pour interagir');
+
+    function draw() {
+      t += 0.012;
+      ctx.fillStyle = 'rgba(10, 10, 14, 0.22)';
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const baseR = Math.min(w, h) * 0.28;
+      const count = 9;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.25 + (pointer.x - 0.5) * 1.4);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const r = baseR * (0.65 + 0.35 * Math.sin(t * 1.4 + i * 0.7));
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(200, 168, 75, 0.75)' : 'rgba(232, 220, 200, 0.3)';
+        ctx.lineWidth = 1.5 * devicePixelRatio;
+
+        ctx.beginPath();
+        ctx.arc(x, y, baseR * 0.42 * (0.7 + pointer.y * 0.5), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#c8a84b';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.6 * devicePixelRatio, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    draw();
+  <\/script>
+</body>
+</html>`;
+
+      const DEFAULT_SPLIT = {
+        html: '<div class="card">\n  <h1>ARTÉFACT</h1>\n  <p id="info">Mode HTML / CSS / JS séparé</p>\n  <button id="btn">TESTER CONSOLE</button>\n</div>',
+        css: 'body {\n  margin: 0;\n  height: 100vh;\n  display: grid;\n  place-items: center;\n  background: #0a0a0e;\n  color: #e8dcc8;\n  font-family: ui-monospace, monospace;\n}\n.card {\n  border: 1px solid #c8a84b;\n  padding: 24px;\n  text-align: center;\n}\nh1 { color: #c8a84b; letter-spacing: 0.14em; margin-bottom: 10px; }\nbutton {\n  margin-top: 14px;\n  padding: 10px 16px;\n  background: #c8a84b;\n  color: #0a0a0e;\n  border: none;\n  font-family: inherit;\n  font-weight: 700;\n  cursor: pointer;\n}',
+        js: 'console.log("Mode séparé prêt !");\ndocument.getElementById("btn").addEventListener("click", () => {\n  console.log("Clic à " + new Date().toLocaleTimeString());\n});'
+      };
+
+      /* ==========================================================================
+         ÉTAT & STOCKAGE LOCAL
+         ========================================================================== */
+      const STORAGE_KEY = 'artefact_studio_state_v1';
+      const SNIPPETS_KEY = 'artefact_studio_snippets_v1';
+
+      const state = {
+        mode: 'single',        // 'single' | 'split'
+        activeLang: 'single',  // 'single' | 'html' | 'css' | 'js'
+        autorun: true,
+        singleCode: DEFAULT_SINGLE,
+        splitCode: { ...DEFAULT_SPLIT },
+        errorCount: 0,
+        lastCleared: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.mode) state.mode = saved.mode;
+          if (typeof saved.autorun === 'boolean') state.autorun = saved.autorun;
+          if (typeof saved.singleCode === 'string') state.singleCode = saved.singleCode;
+          if (saved.splitCode && typeof saved.splitCode === 'object') {
+            state.splitCode = {
+              html: saved.splitCode.html ?? DEFAULT_SPLIT.html,
+              css: saved.splitCode.css ?? DEFAULT_SPLIT.css,
+              js: saved.splitCode.js ?? DEFAULT_SPLIT.js
+            };
+          }
+          state.activeLang = state.mode === 'single' ? 'single' : 'html';
+        } catch (err) {
+          console.warn('Impossible de lire localStorage:', err);
+        }
+      }
+
+      let saveTimer = null;
+      function scheduleSave() {
+        const status = document.getElementById('save-status');
+        status.textContent = 'SAUVEGARDE...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              mode: state.mode,
+              autorun: state.autorun,
+              singleCode: state.singleCode,
+              splitCode: state.splitCode
+            }));
+            status.textContent = 'LOCAL OK';
+          } catch (e) {
+            status.textContent = 'ERREUR SAVE';
+          }
+        }, 250);
+      }
+
+      /* ==========================================================================
+         RÉFÉRENCES DOM
+         ========================================================================== */
+      const app = document.getElementById('app');
+      const editor = document.getElementById('code-editor');
+      const lineNumbers = document.getElementById('line-numbers');
+      const iframe = document.getElementById('preview-frame');
+      const consoleLogs = document.getElementById('console-logs');
+      const btnModeToggle = document.getElementById('btn-mode-toggle');
+      const btnAutorun = document.getElementById('btn-autorun');
+      const singleTabs = document.getElementById('single-tabs');
+      const splitTabs = document.getElementById('split-tabs');
+      const desktopBadge = document.getElementById('desktop-error-badge');
+      const mobileBadge = document.getElementById('mobile-error-badge');
+
+      /* ==========================================================================
+         TOAST NOTIFICATION
+         ========================================================================== */
+      let toastTimer = null;
+      function showToast(msg, actionLabel, actionFn, duration = 2600) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        const actEl = document.getElementById('toast-action');
+        msgEl.textContent = msg;
+
+        if (actionLabel && typeof actionFn === 'function') {
+          actEl.textContent = actionLabel;
+          actEl.style.display = 'inline-flex';
+          actEl.onclick = () => {
+            actionFn();
+            toast.classList.remove('show');
+          };
+        } else {
+          actEl.style.display = 'none';
+          actEl.onclick = null;
+        }
+
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), duration);
+      }
+
+      /* ==========================================================================
+         SYNCHRONISATION ÉDITEUR & NUMÉROS DE LIGNES
+         ========================================================================== */
+      function getCurrentCode() {
+        return state.mode === 'single' ? state.singleCode : state.splitCode[state.activeLang];
+      }
+
+      function setCurrentCode(val) {
+        if (state.mode === 'single') {
+          state.singleCode = val;
+        } else {
+          state.splitCode[state.activeLang] = val;
+        }
+      }
+
+      function updateLineNumbers() {
+        const lines = editor.value.split('\n').length;
+        let out = '';
+        for (let i = 1; i <= lines; i++) out += i + '\n';
+        lineNumbers.textContent = out;
+      }
+
+      function syncEditorFromState() {
+        editor.value = getCurrentCode();
+        updateLineNumbers();
+        btnModeToggle.textContent = state.mode === 'single' ? 'MODE: SINGLE' : 'MODE: SPLIT';
+        btnAutorun.textContent = state.autorun ? 'AUTO: ON' : 'AUTO: OFF';
+        btnAutorun.classList.toggle('btn-active', state.autorun);
+
+        singleTabs.style.display = state.mode === 'single' ? 'flex' : 'none';
+        splitTabs.style.display = state.mode === 'split' ? 'flex' : 'none';
+
+        splitTabs.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === state.activeLang);
+        });
+      }
+
+      editor.addEventListener('scroll', () => {
+        lineNumbers.scrollTop = editor.scrollTop;
+      });
+
+      let runTimer = null;
+      editor.addEventListener('input', () => {
+        setCurrentCode(editor.value);
+        updateLineNumbers();
+        scheduleSave();
+        if (state.autorun) {
+          clearTimeout(runTimer);
+          runTimer = setTimeout(runPreview, 420);
+        }
+      });
+
+      // Indentation Tab dans le textarea
+      editor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          insertAtCursor('  ');
+        }
+      });
+
+      function insertAtCursor(text) {
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const val = editor.value;
+        editor.value = val.slice(0, start) + text + val.slice(end);
+        editor.selectionStart = editor.selectionEnd = start + text.length;
+        editor.focus();
+        setCurrentCode(editor.value);
+        updateLineNumbers();
+        scheduleSave();
+        if (state.autorun) {
+          clearTimeout(runTimer);
+          runTimer = setTimeout(runPreview, 420);
+        }
+      }
+
+      // Barre de symboles tactiles
+      document.getElementById('symbol-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-ins]');
+        if (!btn) return;
+        insertAtCursor(btn.dataset.ins);
+      });
+
+      /* ==========================================================================
+         COMPILATION & EXÉCUTION DANS L'IFRAME SANDBOXÉE
+         ========================================================================== */
+      function buildConsoleBridge() {
+        return `<script>
+(function(){
+  const send = (type, args) => {
+    try {
+      const payload = Array.from(args).map(a => {
+        if (a instanceof Error) return a.stack || a.message;
+        if (typeof a === 'object' && a !== null) {
+          try { return JSON.stringify(a); } catch(_) { return String(a); }
+        }
+        return String(a);
+      }).join(' ');
+      parent.postMessage({ source: 'artefact-console', type, payload }, '*');
+    } catch(_) {}
+  };
+  ['log','warn','error'].forEach(level => {
+    const orig = console[level].bind(console);
+    console[level] = function(){ send(level, arguments); orig.apply(console, arguments); };
+  });
+  window.addEventListener('error', (e) => {
+    send('error', [e.message + (e.lineno ? ' (ligne ' + e.lineno + ')' : '')]);
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    send('error', ['Promise rejetée: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason))]);
+  });
+})();
+<\/script>`;
+      }
+
+      function composeDocument() {
+        if (state.mode === 'single') {
+          return state.singleCode || '';
+        }
+        return `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>${state.splitCode.css || ''}</style>
+</head>
+<body>
+  ${state.splitCode.html || ''}
+  <script>${state.splitCode.js || ''}<\/script>
+</body>
+</html>`;
+      }
+
+      function clearConsole() {
+        consoleLogs.innerHTML = '';
+        state.errorCount = 0;
+        updateErrorBadges();
+      }
+
+      function updateErrorBadges() {
+        [desktopBadge, mobileBadge].forEach(el => {
+          el.textContent = state.errorCount;
+          el.classList.toggle('hidden', state.errorCount === 0);
+        });
+      }
+
+      function appendLog(type, text) {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry ' + type;
+        const time = new Date().toLocaleTimeString('fr-FR', { hour12: false });
+        const meta = document.createElement('span');
+        meta.className = 'log-meta';
+        meta.textContent = '[' + time + ']';
+        entry.appendChild(meta);
+        entry.appendChild(document.createTextNode(text));
+        consoleLogs.appendChild(entry);
+        consoleLogs.scrollTop = consoleLogs.scrollHeight;
+
+        if (type === 'error') {
+          state.errorCount++;
+          updateErrorBadges();
+        }
+      }
+
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.source === 'artefact-console') {
+          appendLog(e.data.type, e.data.payload);
+        }
+      });
+
+      function runPreview() {
+        clearConsole();
+        const bridge = buildConsoleBridge();
+        let doc = composeDocument();
+
+        if (/<head[^>]*>/i.test(doc)) {
+          doc = doc.replace(/<head[^>]*>/i, (m) => m + bridge);
+        } else {
+          doc = bridge + doc;
+        }
+        iframe.srcdoc = doc;
+      }
+
+      /* ==========================================================================
+         ACTIONS RAPIDES : COLLER, COPIER, VIDER, RUN, EXPORT
+         ========================================================================== */
+      document.getElementById('btn-paste').addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) {
+            throw new Error('Clipboard API indisponible');
+          }
+          const text = await navigator.clipboard.readText();
+          if (!text) {
+            showToast('Presse-papiers vide');
+            return;
+          }
+          setCurrentCode(text);
+          syncEditorFromState();
+          scheduleSave();
+          runPreview();
+          showToast('Code collé & exécuté');
+        } catch (err) {
+          document.getElementById('paste-fallback-input').value = '';
+          document.getElementById('paste-modal').classList.add('open');
+        }
+      });
+
+      document.getElementById('btn-confirm-paste').addEventListener('click', () => {
+        const val = document.getElementById('paste-fallback-input').value;
+        document.getElementById('paste-modal').classList.remove('open');
+        if (!val) return;
+        setCurrentCode(val);
+        syncEditorFromState();
+        scheduleSave();
+        runPreview();
+        showToast('Code injecté & exécuté');
+      });
+
+      document.getElementById('btn-close-paste').addEventListener('click', () => {
+        document.getElementById('paste-modal').classList.remove('open');
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        const text = state.mode === 'single' ? state.singleCode : composeDocument();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+              showToast('Code copié !');
+            }).catch(() => fallbackCopy(text));
+          } else {
+            fallbackCopy(text);
+          }
+        } catch (_) {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand('copy');
+        document.body.removeChild(tmp);
+        showToast('Code copié !');
+      }
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        const prev = getCurrentCode();
+        if (!prev) return;
+        state.lastCleared = { mode: state.mode, lang: state.activeLang, code: prev };
+        setCurrentCode('');
+        syncEditorFromState();
+        scheduleSave();
+        if (state.autorun) runPreview();
+        showToast('Éditeur vidé', 'ANNULER', () => {
+          if (!state.lastCleared) return;
+          if (state.lastCleared.mode === 'single') {
+            state.singleCode = state.lastCleared.code;
+          } else {
+            state.splitCode[state.lastCleared.lang] = state.lastCleared.code;
+          }
+          syncEditorFromState();
+          scheduleSave();
+          runPreview();
+        }, 4500);
+      });
+
+      document.getElementById('btn-run').addEventListener('click', () => {
+        runPreview();
+        if (window.innerWidth <= 840) {
+          switchMobileView('preview');
+        }
+      });
+
+      document.getElementById('btn-reload-preview').addEventListener('click', runPreview);
+      document.getElementById('btn-clear-console').addEventListener('click', clearConsole);
+
+      btnAutorun.addEventListener('click', () => {
+        state.autorun = !state.autorun;
+        btnAutorun.textContent = state.autorun ? 'AUTO: ON' : 'AUTO: OFF';
+        btnAutorun.classList.toggle('btn-active', state.autorun);
+        scheduleSave();
+      });
+
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const fullHtml = composeDocument();
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'artefact-' + new Date().toISOString().slice(0, 10) + '.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Export .html lancé');
+      });
+
+      /* ==========================================================================
+         MODE SINGLE / SPLIT & NAVIGATION MOBILE
+         ========================================================================== */
+      btnModeToggle.addEventListener('click', () => {
+        if (state.mode === 'single') {
+          state.mode = 'split';
+          state.activeLang = 'html';
+        } else {
+          state.mode = 'single';
+          state.activeLang = 'single';
+        }
+        syncEditorFromState();
+        scheduleSave();
+        runPreview();
+      });
+
+      splitTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-lang]');
+        if (!btn) return;
+        state.activeLang = btn.dataset.lang;
+        syncEditorFromState();
+      });
+
+      function switchMobileView(view) {
+        app.dataset.mobileView = view;
+        document.querySelectorAll('.mobile-nav button').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === view);
+        });
+      }
+
+      document.querySelectorAll('.mobile-nav button').forEach(btn => {
+        btn.addEventListener('click', () => switchMobileView(btn.dataset.view));
+      });
+
+      /* ==========================================================================
+         GESTIONNAIRE DE BROUILLONS (SNIPPETS LOCAUX)
+         ========================================================================== */
+      function getSnippets() {
+        try {
+          return JSON.parse(localStorage.getItem(SNIPPETS_KEY) || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveSnippets(list) {
+        try {
+          localStorage.setItem(SNIPPETS_KEY, JSON.stringify(list));
+        } catch (_) {
+          showToast('Espace local plein');
+        }
+      }
+
+      function renderSnippets() {
+        const list = getSnippets();
+        const container = document.getElementById('snippet-list');
+        container.innerHTML = '';
+
+        if (list.length === 0) {
+          container.innerHTML = '<div style="font-size:12px;color:var(--bone-muted);padding:12px;text-align:center;">Aucun brouillon sauvegardé.</div>';
+          return;
+        }
+
+        list.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'snippet-item';
+          row.innerHTML = `
+            <div class="snippet-info">
+              <div class="snippet-name"></div>
+              <div class="snippet-meta">${item.mode.toUpperCase()} • ${item.date}</div>
+            </div>
+            <div class="snippet-actions">
+              <button class="btn-sm" data-act="load" data-idx="${idx}">CHARGER</button>
+              <button class="btn-sm btn-danger" data-act="del" data-idx="${idx}">✕</button>
+            </div>
+          `;
+          row.querySelector('.snippet-name').textContent = item.name;
+          container.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-snippets').addEventListener('click', () => {
+        renderSnippets();
+        document.getElementById('snippets-modal').classList.add('open');
+      });
+
+      document.getElementById('btn-close-snippets').addEventListener('click', () => {
+        document.getElementById('snippets-modal').classList.remove('open');
+      });
+
+      document.getElementById('btn-save-snippet').addEventListener('click', () => {
+        const input = document.getElementById('snippet-name');
+        const name = input.value.trim() || 'Brouillon ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const list = getSnippets();
+        list.unshift({
+          name,
+          mode: state.mode,
+          date: new Date().toLocaleDateString('fr-FR'),
+          singleCode: state.singleCode,
+          splitCode: { ...state.splitCode }
+        });
+        saveSnippets(list);
+        input.value = '';
+        renderSnippets();
+        showToast('Brouillon sauvegardé');
+      });
+
+      document.getElementById('snippet-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        const list = getSnippets();
+        if (!list[idx]) return;
+
+        if (btn.dataset.act === 'load') {
+          const item = list[idx];
+          state.mode = item.mode;
+          state.activeLang = item.mode === 'single' ? 'single' : 'html';
+          state.singleCode = item.singleCode || '';
+          state.splitCode = item.splitCode ? { ...item.splitCode } : { ...DEFAULT_SPLIT };
+          syncEditorFromState();
+          scheduleSave();
+          runPreview();
+          document.getElementById('snippets-modal').classList.remove('open');
+          showToast('Brouillon chargé');
+        } else if (btn.dataset.act === 'del') {
+          list.splice(idx, 1);
+          saveSnippets(list);
+          renderSnippets();
+        }
+      });
+
+      // Fermer les modals au tap sur l'arrière-plan
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      /* ==========================================================================
+         INITIALISATION
+         ========================================================================== */
+      loadState();
+      syncEditorFromState();
+      runPreview();
+    })();
+  </script>
+</body>
+</html>
